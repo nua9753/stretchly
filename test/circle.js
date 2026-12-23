@@ -1,5 +1,5 @@
 import 'chai/register-should'
-import { breathAt, circleBounds, plainText } from '../app/utils/circle'
+import { breathAt, circleBounds, plainText, popupBounds } from '../app/utils/circle'
 import { formatClock, pickExercises } from '../app/utils/exercises'
 
 describe('circle', () => {
@@ -10,6 +10,12 @@ describe('circle', () => {
     circleBounds(workArea, 'top-right', 200).should.include({ x: 884, y: 46 })
     circleBounds(workArea, 'bottom-left', 200).should.include({ x: 116, y: 514 })
     circleBounds(workArea, 'bottom-right', 200).should.include({ x: 884, y: 514 })
+  })
+
+  it('opens the tray window next to the icon without leaving the screen', () => {
+    const size = { width: 340, height: 500 }
+    popupBounds(workArea, { x: 1080, y: 740, width: 16, height: 16 }, size).should.include({ x: 752, y: 222 })
+    popupBounds(workArea, { x: 500, y: 0, width: 20, height: 20 }, size).should.include({ x: 340, y: 38 })
   })
 
   it('breathes in for 4 seconds and out for 6', () => {

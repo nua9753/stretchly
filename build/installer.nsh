@@ -7,7 +7,7 @@
   ${if} ${Errors}
     DetailPrint "Stretchly: failed to create CLI shim at $INSTDIR\bin\stretchly.cmd"
   ${else}
-    FileWrite $0 "@echo off$\r$\nsetlocal$\r$\nset $\"STRETCHLY_EXE=%~dp0..\Stretchly.exe$\"$\r$\ntasklist /FI $\"IMAGENAME eq Stretchly.exe$\" 2>NUL | find /I $\"Stretchly.exe$\" >NUL$\r$\nif errorlevel 1 ($\r$\n  powershell -NoProfile -Command $\"Start-Process -FilePath $$env:STRETCHLY_EXE$\"$\r$\n) else ($\r$\n  $\"%STRETCHLY_EXE%$\" %*$\r$\n)$\r$\n"
+    FileWrite $0 "@echo off$\r$\nsetlocal$\r$\nset $\"STRETCHLY_EXE=%~dp0..\Stretchly Farsi.exe$\"$\r$\ntasklist /FI $\"IMAGENAME eq Stretchly Farsi.exe$\" 2>NUL | find /I $\"Stretchly Farsi.exe$\" >NUL$\r$\nif errorlevel 1 ($\r$\n  powershell -NoProfile -Command $\"Start-Process -FilePath $$env:STRETCHLY_EXE$\"$\r$\n) else ($\r$\n  $\"%STRETCHLY_EXE%$\" %*$\r$\n)$\r$\n"
     FileClose $0
   ${endif}
 

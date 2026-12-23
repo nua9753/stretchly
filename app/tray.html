@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <title data-i18next="trayWindow.title"></title>
+    <link rel="stylesheet" type="text/css" href="css/scenes.css">
+    <link rel="stylesheet" type="text/css" href="css/tray.css">
+  </head>
+  <body>
+    <header>
+      <div class="backdrop"></div>
+      <div class="sun">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <circle cx="80" cy="80" r="80" fill="#FFFFFF"></circle>
+          <circle class="disc-face" cx="80" cy="80" r="64"></circle>
+          <circle class="disc-track" cx="80" cy="80" r="72"></circle>
+          <circle class="disc-ring" cx="80" cy="80" r="72" transform="rotate(-90 80 80)"></circle>
+        </svg>
+        <div id="clock" dir="ltr"></div>
+      </div>
+      <div class="next"><span data-i18next="trayWindow.title"></span><strong id="type"></strong></div>
+    </header>
+    <main>
+      <button data-action="break" class="primary" data-i18next="trayWindow.break"></button>
+      <button data-action="exercises"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="body"></svg><span data-i18next="trayWindow.exercises"></span></button>
+      <button data-action="garden"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="tree"></svg><span data-i18next="trayWindow.garden"></span></button>
+      <button data-action="pause"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="pause"></svg><span data-i18next="trayWindow.pause"></span></button>
+      <button data-action="reset"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="reset"></svg><span data-i18next="trayWindow.reset"></span></button>
+      <button data-action="settings"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="gear"></svg><span data-i18next="trayWindow.settings"></span></button>
+      <button data-action="quit"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="exit"></svg><span data-i18next="trayWindow.quit"></span></button>
+    </main>
+  </body>
+  <script type="module" src="./tray-renderer.js"></script>
+</html>

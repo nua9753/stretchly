@@ -33,7 +33,7 @@ import defaultSettings from './utils/defaultSettings.js'
 import StatusMessages from './utils/statusMessages.js'
 import DisplayManager from './utils/displayManager.js'
 import Shuffled from './utils/shuffled.js'
-import { circleBounds } from './utils/circle.js'
+import { circleBounds, popupBounds } from './utils/circle.js'
 import { plantTree, weekKey } from './utils/garden.js'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -90,7 +90,9 @@ let processWin = null
 let miniBreakWins = null
 let longBreakWins = null
 let preferencesWin = null
-let welcomeWin = null
+let classicPreferencesWin = null
+let trayWin = null
+let trayHiddenAt = 0
 let advancedPreferencesWin = null
 let syncPreferencesWin = null
 let settings
@@ -116,7 +118,7 @@ log.initialize({ preload: true })
 // Match the appId the installer stamps onto the shortcut so notifications show Stretchly.
 // Skip the Store build (OS-assigned AUMID) and unpackaged dev runs.
 if (process.platform === 'win32' && !insideWindowsStore() && app.isPackaged) {
-  app.setAppUserModelId('net.hovancik.stretchly')
+  app.setAppUserModelId('io.github.nua9753.stretchly-farsi')
 }
 
 const global = {
@@ -576,15 +578,12 @@ async function initialize (isAppStart = true) {
   loadIdeas()
 
   startProcessWin()
-  createWelcomeWindow()
+  showSettingsOnFirstRun(isAppStart)
   nativeTheme.themeSource = settings.get('themeSource')
 
   startPowerMonitoring()
-  if (preferencesWin) {
-    preferencesWin.webContents.send('renderSettings', settings.store)
-  }
-  if (welcomeWin) {
-    welcomeWin.webContents.send('renderSettings', settings.store)
+  for (const win of [preferencesWin, classicPreferencesWin]) {
+    win?.webContents.send('renderSettings', settings.store)
   }
   if (advancedPreferencesWin) {
     advancedPreferencesWin.webContents.send('renderSettings', settings.store)
@@ -620,14 +619,11 @@ i18next.on('languageChanged', () => {
   if (!i18next.isInitialized) {
     return
   }
-  if (welcomeWin) {
-    welcomeWin.webContents.send('translate')
-  }
   if (gardenWin) {
     gardenWin.reload()
   }
-  if (preferencesWin) {
-    preferencesWin.webContents.send('translate')
+  for (const win of [preferencesWin, classicPreferencesWin, trayWin]) {
+    win?.webContents.send('translate')
   }
   updateTray()
   loadIdeas()
@@ -752,31 +748,10 @@ function startProcessWin () {
   })
 }
 
-function createWelcomeWindow (isAppStart = true) {
+function showSettingsOnFirstRun (isAppStart) {
   if (settings.get('isFirstRun') && isAppStart) {
-    const modalPath = 'file://' + join(__dirname, '/welcome.html')
-    welcomeWin = new BrowserWindow({
-      x: displayManager.getDisplayX(-1, 1000),
-      y: displayManager.getDisplayY(-1, 750),
-      width: 1000,
-      height: 750,
-      show: false,
-      autoHideMenuBar: true,
-      icon: windowIconPath(),
-      backgroundColor: 'EDEDED',
-      webPreferences: {
-        preload: join(__dirname, './welcome-preload.mjs'),
-        sandbox: false
-      }
-    })
-    welcomeWin.webContents.loadURL(modalPath)
-    welcomeWin.once('ready-to-show', () => {
-      welcomeWin.center()
-      welcomeWin.show()
-    })
-    welcomeWin.once('closed', () => {
-      welcomeWin = null
-    })
+    settings.set('isFirstRun', false)
+    createPreferencesWindow()
   }
 }
 
@@ -1103,8 +1078,7 @@ function startLongBreak () {
     breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
   const showBreaksAsRegularWindows = settings.get('showBreaksAsRegularWindows')
 
-  const scene = settings.get('longBreakStyle') === 'exercises' && settings.get('ideas') &&
-    !settings.get('useIdeasFromSettings') && !nextIdea?.some(Boolean)
+  const scene = settings.get('longBreakStyle') === 'exercises' && !nextIdea?.some(Boolean)
   const modalPath = 'file://' + join(__dirname, scene ? '/longBreakScene.html' : '/longBreak.html')
   longBreakWins = []
   const round = longBreakRound++
@@ -1566,16 +1540,99 @@ function resumeBreaks (notify = true) {
   updateTray()
 }
 
-function createPreferencesWindow () {
+function createPreferencesWindow (section = 'schedule') {
   if (preferencesWin) {
+    preferencesWin.webContents.send('show-section', section)
     preferencesWin.show()
+    return
+  }
+  const { width, height } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workAreaSize
+  const size = { width: Math.min(960, width), height: Math.min(720, height) }
+  preferencesWin = new BrowserWindow({
+    ...size,
+    minWidth: Math.min(820, width),
+    minHeight: Math.min(560, height),
+    x: displayManager.getDisplayX(-1, size.width),
+    y: displayManager.getDisplayY(-1, size.height),
+    autoHideMenuBar: true,
+    show: false,
+    icon: windowIconPath(),
+    backgroundColor: '#FFFFFF',
+    webPreferences: {
+      preload: join(__dirname, './settings-preload.mjs'),
+      sandbox: false
+    }
+  })
+  preferencesWin.loadURL('file://' + join(__dirname, '/settings.html') + '#' + section)
+  preferencesWin.once('ready-to-show', () => {
+    preferencesWin.show()
+  })
+  preferencesWin.once('closed', () => {
+    preferencesWin = null
+  })
+}
+
+function toggleTrayWindow () {
+  // Clicking the icon first takes focus away from the open window and hides it.
+  if (Date.now() - trayHiddenAt < 300) return
+  if (trayWin) {
+    showTrayWindow()
+    return
+  }
+  trayWin = new BrowserWindow({
+    width: 340,
+    height: 548,
+    show: false,
+    frame: false,
+    resizable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    backgroundColor: '#FFFFFF',
+    webPreferences: {
+      preload: join(__dirname, './tray-preload.mjs'),
+      sandbox: false
+    }
+  })
+  trayWin.loadURL('file://' + join(__dirname, '/tray.html'))
+  trayWin.once('ready-to-show', showTrayWindow)
+  trayWin.on('blur', hideTrayWindow)
+  trayWin.once('closed', () => {
+    trayWin = null
+  })
+}
+
+function showTrayWindow () {
+  const icon = appIcon.getBounds()
+  const { workArea } = screen.getDisplayMatching(icon)
+  trayWin.setBounds(popupBounds(workArea, icon, { width: 340, height: 548 }))
+  trayWin.webContents.send('tray-shown')
+  trayWin.show()
+  trayWin.focus()
+}
+
+function hideTrayWindow () {
+  if (!trayWin?.isVisible()) return
+  trayHiddenAt = Date.now()
+  trayWin.hide()
+}
+
+function isInStrictBreak () {
+  const { reference } = breakPlanner.scheduler
+  return !settings.get('showTrayMenuInStrictMode') &&
+    ((reference === 'finishMiniBreak' && settings.get('miniBreakStrictMode')) ||
+    (reference === 'finishLongBreak' && settings.get('longBreakStrictMode')))
+}
+
+function createClassicPreferencesWindow () {
+  if (classicPreferencesWin) {
+    classicPreferencesWin.show()
     return
   }
   const modalPath = 'file://' + join(__dirname, '/preferences.html')
   const maxHeight = screen
     .getDisplayNearestPoint(screen.getCursorScreenPoint())
     .workAreaSize.height * 0.9
-  preferencesWin = new BrowserWindow({
+  classicPreferencesWin = new BrowserWindow({
     autoHideMenuBar: true,
     show: false,
     backgroundThrottling: false,
@@ -1591,13 +1648,13 @@ function createPreferencesWindow () {
       sandbox: false
     }
   })
-  preferencesWin.webContents.loadURL(modalPath)
-  preferencesWin.once('ready-to-show', () => {
-    preferencesWin.center()
-    preferencesWin.show()
+  classicPreferencesWin.webContents.loadURL(modalPath)
+  classicPreferencesWin.once('ready-to-show', () => {
+    classicPreferencesWin.center()
+    classicPreferencesWin.show()
   })
-  preferencesWin.once('closed', () => {
-    preferencesWin = null
+  classicPreferencesWin.once('closed', () => {
+    classicPreferencesWin = null
   })
 }
 
@@ -1616,10 +1673,15 @@ function updateTray () {
     if (!appIcon) {
       appIcon = new Tray(trayIconPath())
       appIcon.on('double-click', () => {
+        hideTrayWindow()
         createPreferencesWindow()
       })
       appIcon.on('click', () => {
-        appIcon.popUpContextMenu(Menu.buildFromTemplate(currentTrayMenuTemplate))
+        if (process.platform === 'win32' && !isInStrictBreak()) {
+          toggleTrayWindow()
+        } else {
+          appIcon.popUpContextMenu(Menu.buildFromTemplate(currentTrayMenuTemplate))
+        }
       })
     }
     if (!trayUpdateIntervalObj) {
@@ -1895,6 +1957,40 @@ ipcMain.on('save-setting', function (event, key, value) {
   }
 
   updateTray()
+})
+
+ipcMain.handle('tray-status', () => {
+  const { scheduler, isPaused } = breakPlanner
+  return {
+    isPaused,
+    isLong: Boolean(scheduler.reference?.includes('Long')),
+    timeLeft: isPaused ? null : breakPlanner.timeToNextBreak,
+    progress: breakPlanner.progressPercentage,
+    message: new StatusMessages({ breakPlanner, settings, i18next, humanizeDuration }).trayMessage.split('\n')[0]
+  }
+})
+
+ipcMain.on('tray-action', (event, action) => {
+  const actions = {
+    break: () => skipToMiniBreak(),
+    exercises: () => createPreferencesWindow('exercises'),
+    garden: createGardenWindow,
+    pause: () => breakPlanner.isPaused ? resumeBreaks(false) : pauseBreaks(3600000),
+    reset: resetBreaks,
+    settings: () => createPreferencesWindow(),
+    quit: () => app.quit()
+  }
+  hideTrayWindow()
+  if (!isInStrictBreak() || ['exercises', 'garden', 'settings'].includes(action)) actions[action]?.()
+})
+
+ipcMain.on('open-window', (event, name) => {
+  const windows = {
+    garden: createGardenWindow,
+    classic: createClassicPreferencesWindow,
+    advanced: createAdvancedPreferencesWindow
+  }
+  windows[name]?.()
 })
 
 ipcMain.handle('get-garden', () => {

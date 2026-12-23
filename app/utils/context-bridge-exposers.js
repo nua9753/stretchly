@@ -48,6 +48,14 @@ function exposeGarden () {
   })
 }
 
+function exposeTray () {
+  contextBridge.exposeInMainWorld('tray', {
+    status: () => ipcRenderer.invoke('tray-status'),
+    run: (action) => ipcRenderer.send('tray-action', action),
+    onShow: (callback) => ipcRenderer.on('tray-shown', () => callback())
+  })
+}
+
 function exposeRuntime () {
   contextBridge.exposeInMainWorld('runtime', {
     platform: () => process.platform,
@@ -100,6 +108,7 @@ function exposeStretchly () {
     restoreDefaults: () => ipcRenderer.send('restore-defaults'),
     closeWindow: () => ipcRenderer.send('close-current-window'),
     openPreferences: () => ipcRenderer.send('open-preferences'),
+    openWindow: (name) => ipcRenderer.send('open-window', name),
     playSound: (name) => ipcRenderer.send('play-sound', name),
     showDebug: () => ipcRenderer.invoke('show-debug'),
     updateTray: () => ipcRenderer.send('update-tray')
@@ -139,6 +148,7 @@ export {
   exposeSemver,
   exposeSettings,
   exposeStretchly,
+  exposeTray,
   exposeRuntime,
   exposeUtils
 }

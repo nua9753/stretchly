@@ -56,6 +56,7 @@ export default {
   miniBreakStyle: 'circle',
   miniBreakCirclePosition: 'bottom-left',
   longBreakStyle: 'exercises',
+  careTips: true,
   waterReminder: true,
   breathingExercise: true,
   miniBreakStartSound: 'silence',

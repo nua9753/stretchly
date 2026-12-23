@@ -11,10 +11,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - illustrated, step by step exercises and care tips in Long breaks (`longBreakStyle`), starting with drinking water (`waterReminder`)
 - garden window that grows a tree for every finished break
 - hold breaks during meetings on Windows and Linux while the microphone or camera is in use (`monitorMeetings`)
+- redesigned Settings window, shown on the first run, and a tray window on Windows; the previous window is available as Classic settings
+- `careTips` preference to hide care tips in Long breaks
 - Vazirmatn font for the new windows
 
 ### Changed
 - the default language is Persian and update checks are off, as this is a fork
+- the app is named Stretchly Farsi and keeps its own preferences, so it can run next to Stretchly
 
 ### Added from upstream
 - `hideSyncPreferences` preference to hide Sync Preferences from the tray menu

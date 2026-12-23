@@ -18,6 +18,7 @@ window.onload = async () => {
   const locale = await window.settings.get('language')
   const names = pickExercises(round, await window.settings.get('waterReminder'))
   const careLabel = await window.i18next.t('exercises.care')
+  const showCare = await window.settings.get('careTips')
   const steps = await Promise.all(names.map(async name => ({
     name,
     ...await window.i18next.t(`exercises.${name}`, { returnObjects: true })
@@ -57,6 +58,7 @@ window.onload = async () => {
     const label = document.createElement('strong')
     label.textContent = `${careLabel} `
     document.querySelector('.care').replaceChildren(label, care)
+    document.querySelector('.care').classList.toggle('hidden', !showCare)
     document.querySelector('.figure').innerHTML = figures[name]
     Array.from(dots.children).forEach((dot, position) => dot.classList.toggle('active', position <= index))
     next.classList.toggle('hidden', manualAwaiting || index === steps.length - 1)

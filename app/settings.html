@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <title data-i18next="settingsWindow.title"></title>
+    <link rel="stylesheet" type="text/css" href="css/scenes.css">
+    <link rel="stylesheet" type="text/css" href="css/settings.css">
+  </head>
+  <body>
+    <nav>
+      <button data-section="schedule"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="clock"></svg><span data-i18next="settingsWindow.nav.schedule"></span></button>
+      <button data-section="exercises"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="body"></svg><span data-i18next="settingsWindow.nav.exercises"></span></button>
+      <button data-section="garden"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="tree"></svg><span data-i18next="settingsWindow.nav.garden"></span></button>
+      <button data-section="look"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="look"></svg><span data-i18next="settingsWindow.nav.look"></span></button>
+      <button data-section="general"><svg viewBox="0 0 24 24" aria-hidden="true" data-icon="gear"></svg><span data-i18next="settingsWindow.nav.general"></span></button>
+    </nav>
+    <main>
+      <section id="schedule">
+        <h1 data-i18next="settingsWindow.hour"></h1>
+        <div>
+          <div id="timeline" aria-hidden="true"></div>
+          <p class="legend"><i></i><span data-i18next="settingsWindow.mini"></span><i class="long"></i><span id="long-every"></span></p>
+        </div>
+        <div class="columns">
+          <label class="range"><span data-i18next="settingsWindow.miniEvery"></span><output></output><input type="range" data-setting="miniBreakInterval" data-divisor="60000" data-unit="minutes" min="5" max="60"></label>
+          <label class="range"><span data-i18next="settingsWindow.longAfter"></span><output></output><input type="range" data-setting="longBreakInterval" data-divisor="1" data-unit="times" min="1" max="5"></label>
+          <label class="range"><span data-i18next="settingsWindow.miniLength"></span><output></output><input type="range" data-setting="miniBreakDuration" data-divisor="1000" data-unit="seconds" min="10" max="120"></label>
+          <label class="range"><span data-i18next="settingsWindow.longLength"></span><output></output><input type="range" data-setting="longBreakDuration" data-divisor="60000" data-unit="minutes" min="1" max="20"></label>
+        </div>
+        <div class="columns">
+          <div>
+            <h2 data-i18next="settingsWindow.corner"></h2>
+            <p data-i18next="settingsWindow.cornerHint"></p>
+          <label class="check"><input type="checkbox" data-setting="longBreakStyle" data-on="exercises" data-off="classic"><span data-i18next="settingsWindow.exercisesInLong"></span></label>
+          <label class="check"><input type="checkbox" data-setting="waterReminder"><span data-i18next="settingsWindow.water"></span></label>
+          <label class="check"><input type="checkbox" data-setting="breathingExercise"><span data-i18next="settingsWindow.breathing"></span></label>
+          <label class="check"><input type="checkbox" data-setting="monitorMeetings"><span data-i18next="settingsWindow.meetings"></span></label>
+          <label class="check"><input type="checkbox" data-setting="careTips"><span data-i18next="settingsWindow.care"></span></label>
+          </div>
+          <div id="corners" dir="ltr">
+            <button data-corner="top-left" data-i18next="preferences.settings.top-left"></button>
+            <button data-corner="top-right" data-i18next="preferences.settings.top-right"></button>
+            <button data-corner="bottom-left" data-i18next="preferences.settings.bottom-left"></button>
+            <button data-corner="bottom-right" data-i18next="preferences.settings.bottom-right"></button>
+          </div>
+        </div>
+      </section>
+      <section id="exercises">
+        <h1 data-i18next="settingsWindow.exercisesTitle"></h1>
+        <div id="cards"></div>
+        <div class="posture">
+          <div>
+            <h2 data-i18next="settingsWindow.sit"></h2>
+            <ol></ol>
+            <p data-i18next="settingsWindow.doctor"></p>
+          </div>
+          <div id="desk"></div>
+        </div>
+      </section>
+      <section id="look">
+        <h1 data-i18next="settingsWindow.nav.look"></h1>
+        <div>
+          <label class="check"><input type="checkbox" data-setting="miniBreakStyle" data-on="circle" data-off="classic"><span data-i18next="settingsWindow.circle"></span></label>
+          <label class="check"><input type="checkbox" data-setting="fullscreen"><span data-i18next="settingsWindow.fullscreen"></span></label>
+          <label class="check"><input type="checkbox" data-setting="allScreens"><span data-i18next="settingsWindow.allScreens"></span></label>
+          <label class="check"><input type="checkbox" data-setting="miniBreakNotification"><span data-i18next="settingsWindow.notifyMini"></span></label>
+          <label class="check"><input type="checkbox" data-setting="longBreakNotification"><span data-i18next="settingsWindow.notifyLong"></span></label>
+        </div>
+        <label class="select"><span data-i18next="settingsWindow.sound"></span>
+          <select data-setting="longBreakEndSound">
+            <option value="silence" data-i18next="settingsWindow.sounds.silence"></option>
+            <option value="crystal-glass" data-i18next="settingsWindow.sounds.crystal-glass"></option>
+            <option value="wind-chime" data-i18next="settingsWindow.sounds.wind-chime"></option>
+            <option value="tic-toc" data-i18next="settingsWindow.sounds.tic-toc"></option>
+            <option value="reverie" data-i18next="settingsWindow.sounds.reverie"></option>
+          </select>
+        </label>
+      </section>
+      <section id="general">
+        <h1 data-i18next="settingsWindow.nav.general"></h1>
+        <div>
+          <label class="check"><input type="checkbox" data-setting="openAtLogin"><span data-i18next="settingsWindow.login"></span></label>
+          <label class="check"><input type="checkbox" data-setting="naturalBreaks"><span data-i18next="settingsWindow.idle"></span></label>
+          <label class="check"><input type="checkbox" data-setting="monitorDnd"><span data-i18next="settingsWindow.dnd"></span></label>
+          <label class="check"><input type="checkbox" data-setting="miniBreakStrictMode"><span data-i18next="settingsWindow.strictMini"></span></label>
+          <label class="check"><input type="checkbox" data-setting="longBreakStrictMode"><span data-i18next="settingsWindow.strictLong"></span></label>
+        </div>
+        <label class="select"><span data-i18next="settingsWindow.language"></span>
+          <select data-setting="language">
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <div>
+          <h2 data-i18next="settingsWindow.more"></h2>
+          <div class="buttons">
+            <button data-window="classic" data-i18next="settingsWindow.classic"></button>
+            <button data-window="advanced" data-i18next="settingsWindow.advanced"></button>
+            <button id="restore" data-i18next="settingsWindow.restore"></button>
+          </div>
+        </div>
+        <p><span data-i18next="settingsWindow.credit"></span> <span id="version" dir="ltr"></span></p>
+      </section>
+    </main>
+  </body>
+  <script type="module" src="./settings-renderer.js"></script>
+</html>

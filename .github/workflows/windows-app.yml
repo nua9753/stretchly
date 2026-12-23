@@ -24,13 +24,13 @@ jobs:
     - name: Check breaks, meetings and the circle in the built app
       shell: pwsh
       run: |
-        $data = "$env:APPDATA/Stretchly"
+        $data = "$env:APPDATA/Stretchly Farsi"
         $log = "$data/logs/main.log"
         $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged\test.exe"
         function Test-Log($text) { [bool](Select-String -Path $log -Pattern $text -SimpleMatch -Quiet) }
         New-Item -ItemType Directory -Force $data | Out-Null
-        '{"isFirstRun":false,"miniBreakInterval":20000,"miniBreakNotification":false,"naturalBreaks":false,"monitorDnd":false}' | Set-Content "$data/config.json"
-        $app = Start-Process "dist/win-unpacked/Stretchly.exe" -PassThru
+        '{"isFirstRun":true,"miniBreakInterval":20000,"miniBreakNotification":false,"naturalBreaks":false,"monitorDnd":false}' | Set-Content "$data/config.json"
+        $app = Start-Process "dist/win-unpacked/Stretchly Farsi.exe" -PassThru
         Start-Sleep -Seconds 8
         New-Item -Force $key | Out-Null
         New-ItemProperty $key LastUsedTimeStart -PropertyType QWord -Value 100 | Out-Null
@@ -40,10 +40,19 @@ jobs:
         Set-ItemProperty $key LastUsedTimeStop 200
         Start-Sleep -Seconds 22
         Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-        $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-        $image = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
-        [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
-        $image.Save("$pwd/windows-circle.png")
+        function Save-Screen($name) {
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+          $small = New-Object System.Drawing.Bitmap $image, 900, ([int](900 * $screen.Height / $screen.Width))
+          $small.Save("$pwd/windows-$name.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          $data = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd/windows-$name.jpg"))
+          for ($i = 0; $i -lt $data.Length; $i += 4000) { "SCREEN:${name}:" + $data.Substring($i, [Math]::Min(4000, $data.Length - $i)) }
+        }
+        Save-Screen "circle"
+        Start-Process "dist/win-unpacked/Stretchly Farsi.exe" -ArgumentList "long"
+        Start-Sleep -Seconds 6
+        Save-Screen "long"
         $shown = Test-Log "starting Mini break"
         Get-Content $log -Encoding utf8
         if ($app.HasExited) { throw "Stretchly closed with code $($app.ExitCode)" }
@@ -57,7 +66,7 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: windows-screenshot
-        path: windows-circle.png
+        path: windows-*.jpg
     - name: Upload Windows app
       uses: actions/upload-artifact@v6
       with:

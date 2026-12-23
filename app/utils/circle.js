@@ -20,8 +20,19 @@ function circleBounds (workArea, position, size) {
   }
 }
 
+function popupBounds (workArea, icon, { width, height }) {
+  const clamp = (value, start, length, size) => Math.round(Math.max(start, Math.min(value, start + length - size)))
+  const isAbove = icon.y > workArea.y + workArea.height / 2
+  return {
+    x: clamp(icon.x + icon.width / 2 - width / 2, workArea.x + 8, workArea.width - 16, width),
+    y: clamp(isAbove ? icon.y - height - 8 : icon.y + icon.height + 8, workArea.y + 8, workArea.height - 16, height),
+    width,
+    height
+  }
+}
+
 function plainText (html = '') {
   return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
-export { breathAt, circleBounds, plainText }
+export { breathAt, circleBounds, plainText, popupBounds }
