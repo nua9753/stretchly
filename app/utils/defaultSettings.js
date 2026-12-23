@@ -1,6 +1,5 @@
 import defaultLongBreakIdeas from './defaultLongBreakIdeas.js'
 import defaultMiniBreakIdeas from './defaultMiniBreakIdeas.js'
-import { insideFlatpak, insideWindowsStore, insideSnap, insideWindowsPortable } from './utils.js'
 
 export default {
   miniBreakDuration: 20000,
@@ -42,7 +41,7 @@ export default {
   naturalBreaksCheckInterval: 2000,
   allScreens: true,
   useIdeasFromSettings: false,
-  language: 'en',
+  language: 'fa',
   notifyNewVersion: true,
   isFirstRun: true,
   posLatitude: 0.0,
@@ -52,6 +51,13 @@ export default {
   silentNotifications: false,
   monitorDnd: true,
   monitorDndCheckInterval: 2000,
+  monitorMeetings: true,
+  monitorMeetingsCheckInterval: 5000,
+  miniBreakStyle: 'circle',
+  miniBreakCirclePosition: 'bottom-left',
+  longBreakStyle: 'exercises',
+  waterReminder: true,
+  breathingExercise: true,
   miniBreakStartSound: 'silence',
   longBreakStartSound: 'silence',
   themeSource: 'system',
@@ -87,7 +93,7 @@ export default {
   startLastBreakAgainShortcut: '',
   showTrayMenuInStrictMode: false,
   customPreferencesMessage: '',
-  disableAppUpdateFeatures: insideFlatpak() || insideWindowsStore() || insideSnap() || insideWindowsPortable(),
+  disableAppUpdateFeatures: true,
   hidePreferencesFileLocation: false,
   hideStrictModePreferences: false,
   hideSyncPreferences: false,

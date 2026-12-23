@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <title data-i18next="break.title"></title>
+    <link rel="stylesheet" type="text/css" href="css/scenes.css">
+    <link rel="stylesheet" type="text/css" href="css/miniCircle.css">
+  </head>
+  <body>
+    <main class="circle pop">
+      <div class="halo hidden"></div>
+      <div class="disc">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <circle cx="80" cy="80" r="80" fill="#FFFFFF"></circle>
+          <circle class="disc-face" cx="80" cy="80" r="64"></circle>
+          <circle class="disc-track" cx="80" cy="80" r="72"></circle>
+          <circle class="disc-ring" cx="80" cy="80" r="72" transform="rotate(-90 80 80)"></circle>
+        </svg>
+        <div class="disc-content">
+          <span class="number" aria-hidden="true"></span>
+          <h1 class="idea" dir="auto"></h1>
+        </div>
+        <button id="close" class="hidden">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 11L21 21M21 11L11 21"></path></svg>
+        </button>
+      </div>
+    </main>
+  </body>
+  <script type="module" src="./miniCircle-renderer.js"></script>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <title data-i18next="garden.title"></title>
+    <link rel="stylesheet" type="text/css" href="css/scenes.css">
+    <link rel="stylesheet" type="text/css" href="css/garden.css">
+  </head>
+  <body>
+    <svg id="hills" viewBox="0 0 960 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="trees" aria-hidden="true"></div>
+    <header>
+      <h1 data-i18next="garden.title"></h1>
+      <p id="count" aria-live="polite"></p>
+      <div class="legend">
+        <span><i data-tree="mini"></i><b data-i18next="garden.mini"></b></span>
+        <span><i data-tree="long"></i><b data-i18next="garden.long"></b></span>
+      </div>
+    </header>
+  </body>
+  <script type="module" src="./garden-renderer.js"></script>
+</html>

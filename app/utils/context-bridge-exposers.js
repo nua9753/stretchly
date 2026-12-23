@@ -41,6 +41,13 @@ function exposeBreaks (type) {
   })
 }
 
+function exposeGarden () {
+  contextBridge.exposeInMainWorld('garden', {
+    current: () => ipcRenderer.invoke('get-garden'),
+    onUpdate: (callback) => ipcRenderer.on('garden-updated', (_event, trees) => callback(trees))
+  })
+}
+
 function exposeRuntime () {
   contextBridge.exposeInMainWorld('runtime', {
     platform: () => process.platform,
@@ -125,6 +132,7 @@ function exposeUtils () {
 
 export {
   exposeElectronApi,
+  exposeGarden,
   exposeGlobal,
   exposeI18next,
   exposeBreaks,

@@ -44,6 +44,12 @@ class DisplayManager {
     return targetScreen
   }
 
+  getCircleDisplay () {
+    return this.settings.get('screen') === 'cursor'
+      ? screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+      : screen.getPrimaryDisplay()
+  }
+
   getDisplayBounds (displayID = -1) {
     return this.getTargetDisplay(displayID).bounds
   }

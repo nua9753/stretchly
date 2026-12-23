@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+- Mini breaks as a small countdown circle in a corner of the screen, with a close button (`miniBreakStyle`, `miniBreakCirclePosition`)
+- breathing with the circle in Mini breaks (`breathingExercise`)
+- illustrated, step by step exercises and care tips in Long breaks (`longBreakStyle`), starting with drinking water (`waterReminder`)
+- garden window that grows a tree for every finished break
+- hold breaks during meetings on Windows and Linux while the microphone or camera is in use (`monitorMeetings`)
+- Vazirmatn font for the new windows
+
+### Changed
+- the default language is Persian and update checks are off, as this is a fork
+
+### Added from upstream
 - `hideSyncPreferences` preference to hide Sync Preferences from the tray menu
 - `breakBackgroundImage` and `breakImageFolder` advanced preferences for random local background images in Mini and Long breaks, loaded at startup with logged fallback on failure
 - `pauseBreaksDurations` advanced preference to customize timed pause options and their shortcuts

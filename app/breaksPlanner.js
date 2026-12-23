@@ -3,6 +3,7 @@ import EventEmitter from 'events'
 import NaturalBreaksManager from './utils/naturalBreaksManager.js'
 import DndManager from './utils/dndManager.js'
 import AppExclusionsManager from './utils/appExclusionsManager.js'
+import MeetingManager from './utils/meetingManager.js'
 import log from 'electron-log/main.js'
 
 class BreaksPlanner extends EventEmitter {
@@ -17,6 +18,8 @@ class BreaksPlanner extends EventEmitter {
     this.naturalBreaksManager = new NaturalBreaksManager(settings)
     this.dndManager = new DndManager(settings)
     this.appExclusionsManager = new AppExclusionsManager(settings)
+    this.meetingManager = new MeetingManager(settings)
+    this.heldBreak = null
 
     this.on('miniBreakStarted', (shouldPlaySound) => {
       const interval = this.settings.get('miniBreakDuration')
@@ -38,7 +41,7 @@ class BreaksPlanner extends EventEmitter {
     })
 
     this.naturalBreaksManager.on('naturalBreakFinished', () => {
-      if (!this.isPaused && this.scheduler.reference !== 'finishMiniBreak' && this.scheduler.reference !== 'finishLongBreak' && !this.dndManager.isOnDnd) {
+      if (!this.isPaused && this.scheduler.reference !== 'finishMiniBreak' && this.scheduler.reference !== 'finishLongBreak' && !this.dndManager.isOnDnd && !this.isHeldForMeeting) {
         this.reset()
         log.info('Stretchly: resuming breaks after idle time')
         this.emit('updateToolTip')
@@ -56,11 +59,21 @@ class BreaksPlanner extends EventEmitter {
     })
 
     this.dndManager.on('dndFinished', () => {
-      if (!this.isPaused && this.scheduler.reference !== 'finishMiniBreak' && this.scheduler.reference !== 'finishLongBreak') {
+      if (!this.isPaused && !this.isHeldForMeeting && this.scheduler.reference !== 'finishMiniBreak' && this.scheduler.reference !== 'finishLongBreak') {
         this.reset()
         log.info('Stretchly: resuming breaks for Do Not Distrub')
         this.emit('updateToolTip')
       }
+    })
+
+    this.meetingManager.on('meetingStarted', () => {
+      this.holdForMeeting()
+      this.emit('updateToolTip')
+    })
+
+    this.meetingManager.on('meetingFinished', () => {
+      this.releaseAfterMeeting()
+      this.emit('updateToolTip')
     })
 
     this.appExclusionsManager.on('appExclusionStarted', (rule, exclusion) => {
@@ -110,8 +123,36 @@ class BreaksPlanner extends EventEmitter {
     })
   }
 
+  get isHeldForMeeting () {
+    return this.heldBreak !== null
+  }
+
+  holdForMeeting () {
+    const reference = this.scheduler?.reference
+    if (this.isPaused || !reference?.startsWith('start')) return
+    this.heldBreak = {
+      type: reference.includes('Long') ? 'LongBreak' : 'MiniBreak',
+      dueAt: Date.now() + this.timeToNextBreak
+    }
+    this.scheduler.cancel()
+    log.info('Stretchly: holding breaks because of a meeting')
+  }
+
+  releaseAfterMeeting () {
+    if (!this.heldBreak) return
+    const { type, dueAt } = this.heldBreak
+    this.heldBreak = null
+    if (this.isPaused || this.scheduler.reference !== null) return
+    const eventName = `start${type}`
+    const delay = Math.max(dueAt - Date.now(), 3000)
+    this.scheduler = new Scheduler(() => this.emit(eventName), delay, eventName)
+    this.scheduler.plan()
+    log.info(`Stretchly: resuming breaks after a meeting, next one in ${delay}ms`)
+  }
+
   nextBreak () {
     this.postponesNumber = 0
+    this.heldBreak = null
     if (this.scheduler) this.scheduler.cancel()
     const shouldLongBreak = this.settings.get('longBreak')
     const shouldMiniBreak = this.settings.get('miniBreak')
@@ -150,6 +191,7 @@ class BreaksPlanner extends EventEmitter {
       }
     }
     this.scheduler.plan()
+    if (this.meetingManager.isInMeeting) this.holdForMeeting()
   }
 
   nextBreakAfterNotification () {
@@ -176,10 +218,12 @@ class BreaksPlanner extends EventEmitter {
     }
     this.scheduler = new Scheduler(() => this.emit(eventName), postponeTime, eventName)
     this.scheduler.plan()
+    if (this.meetingManager.isInMeeting) this.holdForMeeting()
     this.emit('updateToolTip')
   }
 
   skipToMiniBreak (delay = 100) {
+    this.heldBreak = null
     this.scheduler.cancel()
     const shouldLongBreak = this.settings.get('longBreak')
     const shouldMiniBreak = this.settings.get('miniBreak')
@@ -195,6 +239,7 @@ class BreaksPlanner extends EventEmitter {
   }
 
   skipToLongBreak (delay = 100) {
+    this.heldBreak = null
     this.scheduler.cancel()
     const shouldLongBreak = this.settings.get('longBreak')
     const shouldMiniBreak = this.settings.get('miniBreak')
@@ -209,6 +254,7 @@ class BreaksPlanner extends EventEmitter {
 
   clear () {
     this.scheduler.cancel()
+    this.heldBreak = null
     this.breakNumber = 0
     this.postponesNumber = 0
   }
@@ -219,6 +265,7 @@ class BreaksPlanner extends EventEmitter {
     this.pollersSuspended = true
     this.naturalBreaksManager.stop()
     this.dndManager.stop()
+    this.meetingManager.stop()
     this.appExclusionsManager.stop()
     if (milliseconds !== 1) {
       this.scheduler = new Scheduler(() => this.emit('resumeBreaks'), milliseconds, 'resumeBreaks')
@@ -235,6 +282,7 @@ class BreaksPlanner extends EventEmitter {
       this.pollersSuspended = false
       if (this.settings.get('naturalBreaks')) this.naturalBreaksManager.start()
       if (this.settings.get('monitorDnd')) this.dndManager.start()
+      if (this.settings.get('monitorMeetings')) this.meetingManager.start()
       this.appExclusionsManager.reinitialize(this.settings)
     }
   }
@@ -279,6 +327,15 @@ class BreaksPlanner extends EventEmitter {
       if (!this.isPaused && this.scheduler.reference === null) {
         this.reset()
       }
+    }
+  }
+
+  meetings (shouldUse) {
+    if (shouldUse) {
+      this.meetingManager.start()
+    } else {
+      this.meetingManager.stop()
+      this.releaseAfterMeeting()
     }
   }
 

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+    <title data-i18next="break.title"></title>
+    <link rel="stylesheet" type="text/css" href="css/scenes.css">
+    <link rel="stylesheet" type="text/css" href="css/longBreakScene.css">
+  </head>
+  <body>
+    <main class="scene">
+      <section class="guide">
+        <div class="top">
+          <span data-i18next="exercises.longBreak"></span>
+          <div class="steps" aria-hidden="true"></div>
+        </div>
+        <div class="exercise" aria-live="polite">
+          <div class="amount"></div>
+          <h1></h1>
+          <ol></ol>
+          <p class="care"></p>
+        </div>
+        <div class="actions">
+          <button id="next" class="primary" data-i18next="exercises.next"></button>
+          <button id="finish" class="primary hidden" data-i18next="break.finish"></button>
+          <button id="postpone" class="hidden" data-i18next="break.postpone"></button>
+          <button id="close" class="hidden" data-i18next="break.skip"></button>
+        </div>
+      </section>
+      <section class="art">
+        <div class="backdrop"></div>
+        <div class="sun">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <circle cx="80" cy="80" r="80" fill="#FFFFFF"></circle>
+          <circle class="disc-face" cx="80" cy="80" r="64"></circle>
+          <circle class="disc-track" cx="80" cy="80" r="72"></circle>
+          <circle class="disc-ring" cx="80" cy="80" r="72" transform="rotate(-90 80 80)"></circle>
+        </svg>
+          <div id="clock" dir="ltr" aria-hidden="true"></div>
+        </div>
+        <div class="figure"></div>
+      </section>
+    </main>
+  </body>
+  <script type="module" src="./longBreakScene-renderer.js"></script>
+</html>

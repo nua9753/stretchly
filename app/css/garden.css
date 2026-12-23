@@ -1,0 +1,68 @@
+body {
+  background: var(--sky);
+}
+
+#hills {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.tree {
+  height: 84px;
+  position: absolute;
+  width: 58px;
+}
+
+.tree.mini {
+  height: 62px;
+  width: 40px;
+}
+
+.tree svg {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+header {
+  inset-inline-start: 48px;
+  position: absolute;
+  top: 36px;
+  z-index: 2000;
+}
+
+h1 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin: 0;
+}
+
+p {
+  font-size: 17px;
+  margin: 4px 0 12px;
+}
+
+.legend {
+  display: flex;
+  font-size: 14px;
+  gap: 20px;
+}
+
+.legend span {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.legend b {
+  font-weight: 400;
+}
+
+.legend i,
+.legend svg {
+  height: 28px;
+  width: 20px;
+}

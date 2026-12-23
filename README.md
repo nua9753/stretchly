@@ -10,6 +10,19 @@
 
 <img src="break-preview.png" width="100%" alt="Stretchly Mini break with the reminder “Close your eyes and relax.”">
 
+## About this fork
+
+This is a redesigned, Persian-first fork of [Stretchly](https://github.com/hovancik/stretchly) by Jan Hovancik, used under its BSD-2-Clause license. It is not affiliated with the original project, so please do not report its issues there. It adds:
+
+- Mini breaks as a small countdown circle in a corner of the screen, sometimes with a guided breath
+- Long breaks with illustrated exercises, care tips and a reminder to drink water
+- a garden that grows a tree for every finished break (tray menu)
+- breaks that wait while you are in a meeting (Windows and Linux; not on macOS, yet)
+
+To run it from source, install [Node.js](https://nodejs.org/), then run `npm install` and `npm start`.
+
+The new windows use the [Vazirmatn](https://github.com/rastikerdar/vazirmatn) font, licensed under the [SIL Open Font License](app/css/fonts/Vazirmatn-OFL.txt).
+
 ## Table of contents
 
 - [Install](#install--)

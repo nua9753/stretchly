@@ -1,0 +1,88 @@
+body {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.circle {
+  height: 160px;
+  position: relative;
+  width: 160px;
+}
+
+.halo {
+  background: var(--coral);
+  border-radius: 50%;
+  inset: 0;
+  opacity: .22;
+  position: absolute;
+}
+
+.disc {
+  inset: 0;
+  position: absolute;
+}
+
+.disc > svg {
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(30, 49, 87, .32);
+  display: block;
+}
+
+.disc-content {
+  align-items: center;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  inset: 24px;
+  justify-content: center;
+  position: absolute;
+  text-align: center;
+}
+
+.number {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.idea {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  font-size: 14px;
+  font-weight: 700;
+  -webkit-line-clamp: 2;
+  line-height: 1.4;
+  margin: 0;
+  overflow: hidden;
+}
+
+#close {
+  align-items: center;
+  background: transparent;
+  display: flex;
+  height: 44px;
+  justify-content: center;
+  left: 119px;
+  padding: 0;
+  position: absolute;
+  top: -5px;
+  width: 44px;
+}
+
+#close svg {
+  background: #FFFFFF;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(30, 49, 87, .3);
+  fill: none;
+  stroke: var(--navy);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+#close:hover svg {
+  background: var(--navy);
+  stroke: #FFFFFF;
+}

@@ -388,3 +388,8 @@ body[dir=rtl] .about > :nth-child(4) > div {
 .heart > :nth-child(2) > span {
   font-size: 36px;
 }
+
+[name="miniBreakStyle"] + label,
+[name="miniBreakCirclePosition"] + label {
+  margin-inline-end: 14px;
+}

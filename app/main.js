@@ -32,6 +32,9 @@ import { pauseMenu } from './utils/pauseMenu.js'
 import defaultSettings from './utils/defaultSettings.js'
 import StatusMessages from './utils/statusMessages.js'
 import DisplayManager from './utils/displayManager.js'
+import Shuffled from './utils/shuffled.js'
+import { circleBounds } from './utils/circle.js'
+import { plantTree, weekKey } from './utils/garden.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -74,6 +77,10 @@ nativeTheme.on('updated', function theThemeHasChanged () {
 
 let miniBreakIdeas
 let longBreakIdeas
+let circleIdeas
+let garden
+let gardenWin = null
+let longBreakRound = 0
 let backgroundImages
 let breakPlanner
 let appIcon = null
@@ -467,6 +474,9 @@ async function initialize (isAppStart = true) {
       })
     })
   }
+  if (!garden) {
+    garden = new Store({ name: 'garden', defaults: { weeks: {} } })
+  }
   backgroundImages = new BackgroundImages(settings.get('breakBackgroundImage'), settings.get('breakImageFolder'))
 
   if (!breakPlanner) {
@@ -481,6 +491,7 @@ async function initialize (isAppStart = true) {
         return
       }
       decreaseDanger(1)
+      if (shouldPlanNext) growGarden('mini')
       finishMiniBreak(shouldPlaySound, shouldPlanNext)
     })
     breakPlanner.on('startLongBreak', () => { startLongBreak() })
@@ -490,6 +501,7 @@ async function initialize (isAppStart = true) {
         return
       }
       decreaseDanger(2)
+      if (shouldPlanNext) growGarden('long')
       finishLongBreak(shouldPlaySound, shouldPlanNext)
     })
     breakPlanner.on('resumeBreaks', () => { resumeBreaks() })
@@ -501,6 +513,7 @@ async function initialize (isAppStart = true) {
     breakPlanner.appExclusionsManager.reinitialize(settings)
     breakPlanner.doNotDisturb(settings.get('monitorDnd'))
     breakPlanner.naturalBreaks(settings.get('naturalBreaks'))
+    breakPlanner.meetings(settings.get('monitorMeetings'))
     breakPlanner.nextBreak()
   }
 
@@ -610,6 +623,9 @@ i18next.on('languageChanged', () => {
   if (welcomeWin) {
     welcomeWin.webContents.send('translate')
   }
+  if (gardenWin) {
+    gardenWin.reload()
+  }
   if (preferencesWin) {
     preferencesWin.webContents.send('translate')
   }
@@ -689,6 +705,7 @@ function trayIconPath () {
     paused:
       breakPlanner.isPaused ||
       breakPlanner.dndManager.isOnDnd ||
+      breakPlanner.isHeldForMeeting ||
       breakPlanner.naturalBreaksManager.isSchedulerCleared ||
       breakPlanner.appExclusionsManager.isSchedulerCleared,
     monochrome: settings.get('useMonochromeTrayIcon'),
@@ -890,10 +907,12 @@ function startMiniBreak () {
     breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
   const showBreaksAsRegularWindows = settings.get('showBreaksAsRegularWindows')
 
-  const modalPath = 'file://' + join(__dirname, '/miniBreak.html')
+  const circle = settings.get('miniBreakStyle') === 'circle' && !showBreaksAsRegularWindows
+  const modalPath = 'file://' + join(__dirname, circle ? '/miniCircle.html' : '/miniBreak.html')
   miniBreakWins = []
 
-  const idea = nextIdea || (settings.get('ideas') ? miniBreakIdeas.randomElement : [''])
+  let idea = nextIdea || defaultMiniBreakIdea(circle)
+  if (!circle && idea.kind) idea = idea.text
   nextIdea = null
   lastBreak = { type: 'mini', idea }
   const backgroundImage = backgroundImages.nextImage()
@@ -914,6 +933,7 @@ function startMiniBreak () {
         const passedPercent = (Date.now() - startTime) / breakDuration * 100
         if (passedPercent >= 100) {
           decreaseDanger(1)
+          growGarden('mini')
           finishMiniBreak(false)
           return
         }
@@ -931,9 +951,9 @@ function startMiniBreak () {
   })
 
   const contentDisplayId = displayManager.getContentDisplayId()
-  const useContentScreen = settings.get('allScreens') && !showBreaksAsRegularWindows && contentDisplayId !== -1
+  const useContentScreen = !circle && settings.get('allScreens') && !showBreaksAsRegularWindows && contentDisplayId !== -1
   const emitOnId = useContentScreen ? contentDisplayId : 0
-  const macFullscreenBreaks = process.platform === 'darwin' && !showBreaksAsRegularWindows && settings.get('fullscreen')
+  const macFullscreenBreaks = !circle && process.platform === 'darwin' && !showBreaksAsRegularWindows && settings.get('fullscreen')
   const useKioskMode = macFullscreenBreaks && settings.get('useKioskMode')
   const coverDisplay = macFullscreenBreaks && !settings.get('useKioskMode')
 
@@ -965,7 +985,13 @@ function startMiniBreak () {
     }
 
     const displayBounds = displayManager.getDisplayBounds(localDisplayId)
-    if (coverDisplay) {
+    if (circle) {
+      Object.assign(windowOptions, circleBounds(
+        displayManager.getCircleDisplay().workArea,
+        settings.get('miniBreakCirclePosition'),
+        idea.kind === 'breathe' ? 260 : 200
+      ), { backgroundColor: '#00000000', vibrancy: undefined })
+    } else if (coverDisplay) {
       Object.assign(windowOptions, displayBounds, {
         enableLargerThanScreen: true,
         roundedCorners: false,
@@ -1018,7 +1044,7 @@ function startMiniBreak () {
         breakPlanner.emit('miniBreakStarted', true)
         log.info('Stretchly: starting Mini break')
       }
-      if (!settings.get('fullscreen') && process.platform !== 'darwin') {
+      if (!circle && !settings.get('fullscreen') && process.platform !== 'darwin') {
         setTimeout(() => {
           miniBreakWinLocal.center()
         }, 0)
@@ -1046,6 +1072,8 @@ function startMiniBreak () {
       })
     }
     miniBreakWins.push(miniBreakWinLocal)
+
+    if (circle) break
 
     if (!settings.get('allScreens')) {
       if (displayManager.getDisplayCount() > 1) {
@@ -1075,13 +1103,16 @@ function startLongBreak () {
     breakPlanner.postponesNumber < postponesLimit && postponesLimit > 0
   const showBreaksAsRegularWindows = settings.get('showBreaksAsRegularWindows')
 
-  const modalPath = 'file://' + join(__dirname, '/longBreak.html')
+  const scene = settings.get('longBreakStyle') === 'exercises' && settings.get('ideas') &&
+    !settings.get('useIdeasFromSettings') && !nextIdea?.some(Boolean)
+  const modalPath = 'file://' + join(__dirname, scene ? '/longBreakScene.html' : '/longBreak.html')
   longBreakWins = []
+  const round = longBreakRound++
 
   const defaultNextIdea = settings.get('ideas') ? longBreakIdeas.randomElement : ['', '']
   const idea = nextIdea ? (nextIdea.map((val, index) => val || defaultNextIdea[index])) : defaultNextIdea
   nextIdea = null
-  lastBreak = { type: 'long', idea }
+  lastBreak = { type: 'long', idea: scene ? null : idea }
   const backgroundImage = backgroundImages.nextImage()
 
   if (!settings.get('silentNotifications')) {
@@ -1100,6 +1131,7 @@ function startLongBreak () {
         const passedPercent = (Date.now() - startTime) / breakDuration * 100
         if (passedPercent >= 100) {
           decreaseDanger(2)
+          growGarden('long')
           finishLongBreak(false)
           return
         }
@@ -1113,7 +1145,7 @@ function startLongBreak () {
     }
     return [idea, startTime, breakDuration, strictMode,
       postponable, postponableDurationPercent,
-      calculateBackgroundColor(settings.get('longBreakColor')), danger, settings.get('breakHealthMode'), backgroundImage]
+      calculateBackgroundColor(settings.get('longBreakColor')), danger, settings.get('breakHealthMode'), backgroundImage, round]
   })
 
   const contentDisplayId = displayManager.getContentDisplayId()
@@ -1136,7 +1168,7 @@ function startLongBreak () {
       backgroundThrottling: false,
       transparent: !showBreaksAsRegularWindows,
       ...getBlurredBackgroundWindowOptions(),
-      backgroundColor: calculateBackgroundColor(settings.get('longBreakColor')),
+      backgroundColor: scene ? '#FFFFFF' : calculateBackgroundColor(settings.get('longBreakColor')),
       skipTaskbar: !showBreaksAsRegularWindows,
       focusable: showBreaksAsRegularWindows,
       alwaysOnTop: !showBreaksAsRegularWindows,
@@ -1246,6 +1278,58 @@ function startLongBreak () {
       app.dock.hide()
     }
   }
+}
+
+function defaultMiniBreakIdea (circle) {
+  if (!settings.get('ideas')) return ''
+  if (!circle || settings.get('useIdeasFromSettings')) return miniBreakIdeas.randomElement
+  return circleIdeas.randomElement
+}
+
+function currentTrees () {
+  return garden.get('weeks')[currentWeek()] || []
+}
+
+function currentWeek () {
+  return weekKey(new Date(), settings.get('language') === 'fa' ? 6 : 1)
+}
+
+function growGarden (type) {
+  garden.set('weeks', plantTree(garden.get('weeks'), type, currentWeek()))
+  log.info(`Stretchly: planted a tree for finished ${type} break`)
+  if (gardenWin) {
+    gardenWin.webContents.send('garden-updated', currentTrees())
+  }
+}
+
+function createGardenWindow () {
+  if (gardenWin) {
+    gardenWin.show()
+    return
+  }
+  gardenWin = new BrowserWindow({
+    width: 960,
+    height: 620,
+    minWidth: 640,
+    minHeight: 440,
+    show: false,
+    autoHideMenuBar: true,
+    icon: windowIconPath(),
+    x: displayManager.getDisplayX(-1, 960),
+    y: displayManager.getDisplayY(-1, 620),
+    backgroundColor: '#DCE6F2',
+    webPreferences: {
+      preload: join(__dirname, './garden-preload.mjs'),
+      sandbox: false
+    }
+  })
+  gardenWin.loadURL('file://' + join(__dirname, '/garden.html'))
+  gardenWin.once('ready-to-show', () => {
+    gardenWin.show()
+  })
+  gardenWin.once('closed', () => {
+    gardenWin = null
+  })
 }
 
 function breakComplete (shouldPlaySound, windows, breakType) {
@@ -1445,6 +1529,14 @@ function loadIdeas () {
 
   longBreakIdeas = new IdeasLoader(longBreakIdeasData).ideas()
   miniBreakIdeas = new IdeasLoader(miniBreakIdeasData).ideas()
+  loadCircleIdeas()
+}
+
+function loadCircleIdeas () {
+  const kinds = ['lookFar', 'water', 'shoulders', 'blink', 'breathe', 'posture', 'hands']
+    .filter(kind => kind !== 'water' || settings.get('waterReminder'))
+    .filter(kind => kind !== 'breathe' || settings.get('breathingExercise'))
+  circleIdeas = new Shuffled(kinds.map(kind => ({ kind, text: i18next.t(`circle.ideas.${kind}`) })))
 }
 
 function pauseBreaks (milliseconds) {
@@ -1660,6 +1752,9 @@ function getTrayMenuTemplate () {
   trayMenu.push({
     type: 'separator'
   }, {
+    label: i18next.t('garden.title'),
+    click: createGardenWindow
+  }, {
     label: i18next.t('main.preferences'),
     click: function () {
       createPreferencesWindow()
@@ -1725,6 +1820,7 @@ ipcMain.on('finish-mini-break', function (event, shouldPlaySound, manualAwaiting
   log.info(`Stretchly: ${manualAwaiting ? 'finish' : 'skip'} requested during Mini break (source: ${source})`)
   if (manualAwaiting) {
     decreaseDanger(1)
+    growGarden('mini')
   } else {
     increaseDanger(1)
   }
@@ -1735,6 +1831,7 @@ ipcMain.on('finish-long-break', function (event, shouldPlaySound, manualAwaiting
   log.info(`Stretchly: ${manualAwaiting ? 'finish' : 'skip'} requested during Long break (source: ${source})`)
   if (manualAwaiting) {
     decreaseDanger(2)
+    growGarden('long')
   } else {
     increaseDanger(2)
   }
@@ -1748,6 +1845,10 @@ ipcMain.on('save-setting', function (event, key, value) {
 
   if (key === 'monitorDnd') {
     breakPlanner.doNotDisturb(value)
+  }
+
+  if (key === 'monitorMeetings') {
+    breakPlanner.meetings(value)
   }
 
   if (key === 'language') {
@@ -1789,7 +1890,15 @@ ipcMain.on('save-setting', function (event, key, value) {
 
   settings.set(key, value)
 
+  if (key === 'waterReminder' || key === 'breathingExercise') {
+    loadCircleIdeas()
+  }
+
   updateTray()
+})
+
+ipcMain.handle('get-garden', () => {
+  return currentTrees()
 })
 
 ipcMain.on('update-tray', function (event) {

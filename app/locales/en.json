@@ -47,7 +47,18 @@
       "monitorIdleTime": "Monitor system idle time (breaks are paused if system is idle)",
       "monitorDnd": "Show breaks even in Do Not Disturb mode",
       "language": "Select language:",
-      "restoreDefaults": "Restore defaults"
+      "restoreDefaults": "Restore defaults",
+      "miniBreakStyle": "Show Mini breaks as:",
+      "circle": "circle in the corner",
+      "classic": "large window",
+      "circlePosition": "Circle position:",
+      "top-left": "top left",
+      "top-right": "top right",
+      "bottom-left": "bottom left",
+      "bottom-right": "bottom right",
+      "waterReminder": "Remind me to drink water",
+      "breathingExercise": "Breathe with the circle",
+      "monitorMeetings": "Hold breaks during meetings (while the microphone or camera is in use)"
     },
     "schedule": {
       "miniBreaks": "Mini breaks:",
@@ -209,7 +220,8 @@
     "nextMiniBreak": "Next Mini break",
     "afterMiniBreak_one": "after {{count}} Mini break",
     "afterMiniBreak_other": "after {{count}} Mini breaks",
-    "resuming": "Resuming"
+    "resuming": "Resuming",
+    "meeting": "In a meeting, breaks wait until it ends"
   },
   "miniBreakIdeas": {
     "aaa": {
@@ -518,5 +530,112 @@
       "title": "Dry eyes",
       "text": "To keep your eyes from drying out, close them for 3 seconds, squint slightly for 3 seconds, then blink slowly 3 times. Repeat 3 to 5 times."
     }
+  },
+  "circle": {
+    "inhale": "Breathe in",
+    "exhale": "Let it go",
+    "done": "All done",
+    "close": "Close break",
+    "ideas": {
+      "lookFar": "Look far away",
+      "water": "Drink some water",
+      "shoulders": "Drop your shoulders",
+      "blink": "Blink a few times",
+      "breathe": "Breathe",
+      "posture": "Sit up straight",
+      "hands": "Stretch your hands"
+    }
+  },
+  "exercises": {
+    "longBreak": "Long break",
+    "next": "Next exercise",
+    "care": "Take care:",
+    "water": {
+      "title": "Drink some water first",
+      "amount": "A few sips",
+      "steps": [
+        "Pick up your glass and sit up straight.",
+        "Drink slowly, sip by sip.",
+        "Fill the glass again for later."
+      ],
+      "care": "Not thirsty? A few sips are enough, don’t force it."
+    },
+    "shoulder": {
+      "title": "Roll your shoulders",
+      "amount": "10 times, slowly",
+      "steps": [
+        "Stand straight and let your arms hang.",
+        "Move your shoulders up, back and down.",
+        "Breathe normally and don’t rush."
+      ],
+      "care": "Start with a small movement. Stop if you feel sharp pain or numbness."
+    },
+    "neck": {
+      "title": "Tilt your neck gently",
+      "amount": "20 seconds each side",
+      "steps": [
+        "Keep your shoulders down.",
+        "Bring your ear towards your shoulder.",
+        "Hold, then change sides."
+      ],
+      "care": "Don’t push your head with your hand. Stop if you feel sharp pain or numbness."
+    },
+    "chest": {
+      "title": "Open your chest",
+      "amount": "20 seconds",
+      "steps": [
+        "Clasp your hands behind your back.",
+        "Draw your shoulders back and open your chest.",
+        "Breathe slowly, then let go."
+      ],
+      "care": "Don’t over-arch your back. Stop if you feel sharp pain or numbness."
+    },
+    "arm": {
+      "title": "Stretch your forearms",
+      "amount": "15 seconds each hand",
+      "steps": [
+        "Hold one arm straight in front of you.",
+        "Gently pull the fingers back with the other hand.",
+        "Let go and change hands."
+      ],
+      "care": "Keep the stretch gentle. Stop if you feel sharp pain or numbness."
+    },
+    "stand": {
+      "title": "Stand up and sit down",
+      "amount": "10 times",
+      "steps": [
+        "Sit on the edge of a steady chair.",
+        "Stand up without rushing.",
+        "Sit down slowly and with control."
+      ],
+      "care": "Don’t use a chair with wheels. Sit down if you feel dizzy."
+    },
+    "eye": {
+      "title": "Rest your eyes",
+      "amount": "20 seconds",
+      "steps": [
+        "Look at something about 6 metres away.",
+        "Blink slowly and fully a few times.",
+        "Relax your gaze and stay off the screen."
+      ],
+      "care": "If tired or sore eyes continue, talk to a doctor."
+    },
+    "breath": {
+      "title": "Breathe deeply",
+      "amount": "5 breaths",
+      "steps": [
+        "Let your shoulders drop.",
+        "Breathe in slowly through your nose.",
+        "Breathe out even more slowly."
+      ],
+      "care": "If you feel light-headed, go back to normal breathing."
+    }
+  },
+  "garden": {
+    "title": "This week’s garden",
+    "mini": "Mini break",
+    "long": "Long break",
+    "count": "Trees planted: {{trees}}",
+    "empty": "No trees yet. Your first break plants the first one."
   }
 }
