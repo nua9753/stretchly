@@ -22,11 +22,21 @@ function isMicrophoneInUseLinux (sourceOutputs) {
     .some(entry => !/Corked:\s*yes/i.test(entry) && !/peak detect|pavucontrol/i.test(entry))
 }
 
+// reg exits with 1 when the key does not exist, so no app has used the device yet.
+async function readConsentStore (device) {
+  try {
+    const { stdout } = await run('reg', ['query', `${consentStore}\\${device}`, '/s'], { windowsHide: true })
+    return stdout
+  } catch (error) {
+    if (error.code === 1) return ''
+    throw error
+  }
+}
+
 async function detectMeeting (platform = process.platform) {
   if (platform === 'win32') {
-    const outputs = await Promise.all(['microphone', 'webcam'].map(device =>
-      run('reg', ['query', `${consentStore}\\${device}`, '/s'], { windowsHide: true })))
-    return outputs.some(({ stdout }) => isDeviceInUseWindows(stdout))
+    const outputs = await Promise.all(['microphone', 'webcam'].map(readConsentStore))
+    return outputs.some(isDeviceInUseWindows)
   }
   if (platform === 'linux') {
     const { stdout } = await run('pactl', ['list', 'source-outputs'], { env: { ...process.env, LC_ALL: 'C' } })
