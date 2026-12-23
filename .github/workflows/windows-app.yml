@@ -1,0 +1,37 @@
+name: Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - redesign
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+    - name: Setup build environment
+      uses: ./.github/actions/setup-build
+    - name: Build installer and portable app
+      run: node_modules/.bin/electron-builder --win nsis portable --x64 --publish=never
+    - name: Check that the app starts and stays open
+      shell: pwsh
+      run: |
+        $app = Start-Process "dist/win-unpacked/Stretchly.exe" -PassThru
+        Start-Sleep -Seconds 20
+        $log = "$env:APPDATA/Stretchly/logs/main.log"
+        if (Test-Path $log) { Get-Content $log -Encoding utf8 }
+        if ($app.HasExited) { throw "Stretchly closed with code $($app.ExitCode)" }
+        if (Select-String -Path $log -Pattern "meeting detection error" -Quiet) { throw "Meeting detection failed" }
+        Stop-Process -Id $app.Id -Force
+    - name: Upload Windows app
+      uses: actions/upload-artifact@v6
+      with:
+        name: stretchly-windows
+        path: dist/*.exe
+        if-no-files-found: error
