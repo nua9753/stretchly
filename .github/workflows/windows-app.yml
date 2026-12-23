@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - redesign
+    tags:
+      - 'v*-fa.*'
 
 permissions:
   contents: read
@@ -62,3 +64,26 @@ jobs:
         name: stretchly-windows
         path: dist/*.exe
         if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+    - name: Download Windows app
+      uses: actions/download-artifact@v7
+      with:
+        name: stretchly-windows
+        path: files
+    - name: Publish release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        mv files/*Setup*.exe Stretchly-Farsi-Setup.exe
+        mv files/*Portable*.exe Stretchly-Farsi-Portable.exe
+        gh release create "$GITHUB_REF_NAME" Stretchly-Farsi-Setup.exe Stretchly-Farsi-Portable.exe \
+          --repo "$GITHUB_REPOSITORY" --verify-tag --title "Stretchly فارسی ($GITHUB_REF_NAME)" --notes-file .github/release-notes.md
