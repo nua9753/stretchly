@@ -1,0 +1,31 @@
+{
+  "name": "dami",
+  "productName": "Dami",
+  "version": "1.0.0",
+  "description": "دمی؛ یادآور آرام استراحت، تمرین و نفس",
+  "author": "nua9753",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:app": "node --test --test-concurrency=1 test/app.e2e.js",
+    "build": "electron-builder --win --x64 --publish=never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "ir.dami.app",
+    "productName": "Dami",
+    "files": ["src/**", "ui/**", "build/icon.png", "build/tray*.png"],
+    "electronLanguages": ["fa", "en-US"],
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": "always", "artifactName": "Dami-Setup.${ext}" },
+    "portable": { "artifactName": "Dami-Portable.${ext}" }
+  }
+}

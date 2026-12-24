@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>استراحت کوتاه</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="circle.css">
+  <script type="module" src="circle.js"></script>
+</head>
+<body>
+  <main class="circle pop">
+    <div class="halo hidden"></div>
+    <div class="disc">
+      <svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#fff"></circle><circle class="disc-face" cx="80" cy="80" r="64"></circle><circle class="disc-track" cx="80" cy="80" r="72"></circle><circle class="disc-ring" cx="80" cy="80" r="72" transform="rotate(-90 80 80)"></circle></svg>
+      <div class="disc-content"><span class="number" aria-hidden="true"></span><h1 class="idea"></h1></div>
+      <button id="close" class="hidden" aria-label="بستن استراحت"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M11 11L21 21M21 11L11 21"></path></svg></button>
+    </div>
+  </main>
+</body>
+</html>

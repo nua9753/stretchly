@@ -1,0 +1,64 @@
+name: Dami for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dami, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+    - run: npm ci
+    - name: Test the logic
+      run: npm test
+    - name: Build
+      run: npm run build
+    - name: Use the built app
+      run: npm run test:app
+      env:
+        DAMI_EXE: dist/win-unpacked/Dami.exe
+    - name: Install it next to an open Stretchly and wait for a real break
+      shell: pwsh
+      run: |
+        Copy-Item C:\Windows\System32\PING.EXE "$env:TEMP\Stretchly.exe"
+        Start-Process "$env:TEMP\Stretchly.exe" -ArgumentList "-t 127.0.0.1" -WindowStyle Hidden
+        Start-Process dist/Dami-Setup.exe -ArgumentList "/S" -Wait
+        $data = "$env:APPDATA/Dami"
+        New-Item -ItemType Directory -Force $data | Out-Null
+        '{"miniEvery":1,"longAfter":1,"idle":false,"sound":"none"}' | Set-Content "$data/settings.json"
+        $exe = "$env:LOCALAPPDATA/Programs/dami/Dami.exe"
+        Start-Process $exe
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        function Save-Screen($name) {
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $image.Save("$pwd/$name.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          $text = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd/$name.jpg"))
+          for ($i = 0; $i -lt $text.Length; $i += 4000) { "SCREEN:${name}:" + $text.Substring($i, [Math]::Min(4000, $text.Length - $i)) }
+        }
+        Start-Sleep -Seconds 74
+        Save-Screen "mini"
+        Start-Sleep -Seconds 72
+        Save-Screen "long"
+        Get-Content "$data/dami.log" -Encoding utf8
+        $log = Get-Content "$data/dami.log" -Raw -Encoding utf8
+        if ($log -notmatch "mini break completed") { throw "The mini break did not finish" }
+        if ($log -notmatch "long break started") { throw "The long break did not start" }
+        if ($log -match "error|failed") { throw "The app logged a problem" }
+        Get-Process Dami | Stop-Process -Force
+    - uses: actions/upload-artifact@v6
+      with:
+        name: Dami-Windows
+        path: |
+          dist/Dami-Setup.exe
+          dist/Dami-Portable.exe
+        if-no-files-found: error

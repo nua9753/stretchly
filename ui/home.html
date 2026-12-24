@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>دمی</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="home.css">
+  <script type="module" src="home.js"></script>
+</head>
+<body>
+  <nav>
+    <button data-section="home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="home"></svg>خانه</button>
+    <button data-section="schedule"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="clock"></svg>زمان‌بندی</button>
+    <button data-section="exercises"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="body"></svg>تمرین‌ها</button>
+    <button data-section="general"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-icon="gear"></svg>عمومی</button>
+  </nav>
+  <main>
+    <section id="home">
+      <svg id="hills" viewBox="0 0 960 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="trees" aria-hidden="true"></div>
+      <div id="stretchly" class="hidden" role="alert"><p></p><button></button></div>
+      <div class="sun"><svg viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="80" fill="#fff"></circle><circle class="disc-face" cx="80" cy="80" r="64"></circle><circle class="disc-track" cx="80" cy="80" r="72"></circle><circle class="disc-ring" cx="80" cy="80" r="72" transform="rotate(-90 80 80)"></circle></svg><div class="clock" dir="ltr"></div></div>
+      <div class="hero"><h1 id="next"></h1><p id="count"></p>
+        <div class="buttons"><button class="primary" data-act="mini">استراحت کوتاه</button><button data-act="long">استراحت بلند</button><button data-act="pause">توقف یک ساعته</button></div>
+      </div>
+    </section>
+    <section id="schedule" class="hidden">
+      <h1>یک ساعت کار تو</h1>
+      <div><div id="timeline" aria-hidden="true"></div><p class="legend"><i></i>کوتاه<i class="long"></i><span id="long-every"></span></p></div>
+      <div class="columns">
+        <label class="range"><span>استراحت کوتاه، هر</span><output></output><input type="range" data-key="miniEvery" data-unit="دقیقه" min="5" max="60"></label>
+        <label class="range"><span>کوتاه‌ها قبل از هر بلند</span><output></output><input type="range" data-key="longAfter" data-unit="بار" min="1" max="6"></label>
+        <label class="range"><span>مدت استراحت کوتاه</span><output></output><input type="range" data-key="miniLength" data-unit="ثانیه" min="10" max="120"></label>
+        <label class="range"><span>مدت استراحت بلند</span><output></output><input type="range" data-key="longLength" data-unit="دقیقه" min="1" max="20"></label>
+      </div>
+      <div class="columns"><div>
+        <h2>دایره کدام گوشه باشد؟</h2><p>روی گوشه‌ی دلخواه بزن.</p>
+        <label class="check"><input type="checkbox" data-key="water"><span>یادآوری آب خوردن</span></label>
+        <label class="check"><input type="checkbox" data-key="breathing"><span>تنفس با دایره</span></label>
+        <label class="check"><input type="checkbox" data-key="careTips"><span>نکته‌ی مراقبتی</span></label>
+        <label class="check"><input type="checkbox" data-key="meetings"><span>وسط جلسه مزاحم نشو</span></label>
+        <label class="check"><input type="checkbox" data-key="fullscreenApps"><span>وسط فیلم و بازی تمام‌صفحه مزاحم نشو</span></label>
+      </div><div id="corners" dir="ltr">
+        <button data-corner="top-left">بالا چپ</button>
+        <button data-corner="top-right">بالا راست</button>
+        <button data-corner="bottom-left">پایین چپ</button>
+        <button data-corner="bottom-right">پایین راست</button>
+      </div></div>
+    </section>
+    <section id="exercises" class="hidden">
+      <h1>چند دقیقه برای بدنت</h1>
+      <div id="cards"></div>
+      <div class="posture"><div><h2>درست بنشین</h2><ol></ol><p>اگر درد یا خستگی چشم ادامه داشت، با پزشک مشورت کن.</p></div><div id="desk"></div></div>
+    </section>
+    <section id="general" class="hidden">
+      <h1>عمومی</h1>
+      <div>
+        <label class="check"><input type="checkbox" data-key="openAtLogin"><span>با روشن شدن کامپیوتر اجرا شو</span></label>
+        <label class="check"><input type="checkbox" data-key="idle"><span>وقتی پشت سیستم نیستم، استراحت حساب کن</span></label>
+        <label class="check"><input type="checkbox" data-key="warnLong"><span>نیم دقیقه قبل از استراحت بلند خبر بده</span></label>
+        <label class="check"><input type="checkbox" data-key="longFull"><span>استراحت بلند تمام‌صفحه باشد</span></label>
+        <label class="check"><input type="checkbox" data-key="allScreens"><span>استراحت بلند همه‌ی نمایشگرها را بگیرد</span></label>
+        <label class="check"><input type="checkbox" data-key="strictMini"><span>نگذار استراحت کوتاه را ببندم</span></label>
+        <label class="check"><input type="checkbox" data-key="strictLong"><span>نگذار استراحت بلند را رد کنم</span></label>
+      </div>
+      <label class="select"><span>صدای پایان استراحت</span><select data-key="sound"><option value="bell">زنگ</option><option value="drops">قطره</option><option value="soft">ملایم</option><option value="none">بی‌صدا</option></select></label>
+      <p>دمی، نسخه‌ی <span id="version" dir="ltr"></span></p>
+    </section>
+  </main>
+</body>
+</html>
