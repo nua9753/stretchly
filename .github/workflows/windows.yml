@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [dami, main]
+    tags: ['v*', 'dami-v*']
 
 permissions:
   contents: read
@@ -62,3 +63,22 @@ jobs:
           dist/Dami-Setup.exe
           dist/Dami-Portable.exe
         if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/download-artifact@v7
+      with:
+        name: Dami-Windows
+        path: files
+    - name: Add the tested app to the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "دمی $GITHUB_REF_NAME"
+        gh release upload "$GITHUB_REF_NAME" files/Dami-Setup.exe files/Dami-Portable.exe --clobber
